@@ -37,35 +37,4 @@ class UnsplashApiService {
     ).results;
   }
 
-  /// Fetch random photos matching [query] from /photos/random.
-  /// Clamps [count] to [1, 30] as the Unsplash API maximum.
-  /// The response is either a JSON array (count > 1) or a single object (count = 1);
-  /// both shapes are normalised to a list.
-  Future<List<UnsplashPhoto>> getRandomPhotos(String query, {int count = 5}) async {
-    final clamped = count > 30 ? 30 : (count < 1 ? 1 : count);
-    final response = await _dio.get(
-      '/photos/random',
-      queryParameters: {
-        'query': query,
-        'count': clamped,
-        'client_id': _accessKey,
-      },
-    );
-    final data = response.data;
-    if (data is List) {
-      return data.whereType<Map<String, dynamic>>().map(UnsplashPhoto.fromJson).toList();
-    } else if (data is Map<String, dynamic>) {
-      return [UnsplashPhoto.fromJson(data)];
-    }
-    return [];
-  }
-
-  /// Fetch full metadata for a single photo by Unsplash [photoId] from /photos/{id}.
-  Future<UnsplashPhoto> getPhotoById(String photoId) async {
-    final response = await _dio.get(
-      '/photos/$photoId',
-      queryParameters: {'client_id': _accessKey},
-    );
-    return UnsplashPhoto.fromJson(response.data as Map<String, dynamic>);
-  }
 }
